@@ -1,0 +1,16 @@
+### v6.vbb.transport.rest — the API used in src/main.rs (no key, 100 req/min)
+
+@host = https://v6.vbb.transport.rest
+@stop = 900100003
+
+### Departures — the exact request fetch_departures() makes
+GET {{host}}/stops/{{stop}}/departures?duration=60&results=40&remarks=false&pretty=false
+Accept: application/json
+
+### Stop details — the request fetch_stop_name() makes
+GET {{host}}/stops/{{stop}}?pretty=false
+Accept: application/json
+
+### Find a stop id by name
+GET {{host}}/locations?query=yorckstr&results=3&addresses=false&poi=false
+Accept: application/json

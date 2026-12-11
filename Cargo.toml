@@ -1,0 +1,13 @@
+[package]
+name = "vbb-board"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+gpui = "0.3.0"
+gpui_platform = "0.3.0"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+ureq = { version = "3.6.0", features = ["json"] }
+chrono = { version = "0.4.46", features = ["serde"] }
+anyhow = "1.0.105"

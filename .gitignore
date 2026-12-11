@@ -1,0 +1,19 @@
+# Rust build output
+/target/
+**/*.rs.bk
+*.pdb
+
+# JetBrains IDE settings
+.idea/
+
+# JetBrains HTTP Client private environments (may hold secrets)
+http-client.private.env.json
+
+# Local environment files
+.env
+.env.*
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
