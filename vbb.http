@@ -1,4 +1,4 @@
-### v6.vbb.transport.rest — the API used in src/main.rs (no key, 100 req/min)
+### v6.vbb.transport.rest — the API used in src/api.rs (no key, 100 req/min)
 
 @host = https://v6.vbb.transport.rest
 @stop = 900100003
@@ -9,6 +9,13 @@ Accept: application/json
 
 ### Stop details — the request fetch_stop_name() makes
 GET {{host}}/stops/{{stop}}?pretty=false
+Accept: application/json
+
+### Trip stop list — the request fetch_trip_stopovers() makes
+# Paste a `tripId` from the departures response. Trip ids contain `|`, so
+# percent-encode it (`|` → %7C), e.g. 1|12345|0|86|11122026 → 1%7C12345%7C0%7C86%7C11122026
+@trip = PASTE_ENCODED_TRIP_ID
+GET {{host}}/trips/{{trip}}?stopovers=true&polyline=false&remarks=false&pretty=false
 Accept: application/json
 
 ### Find a stop id by name

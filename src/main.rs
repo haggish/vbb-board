@@ -1,10 +1,12 @@
 //! Live VBB departure board — a GPUI 0.3 starter.
 //!
 //! Data: v6.vbb.transport.rest (free, no key, 100 req/min). We poll one stop
-//! every POLL_SECS seconds; the UI re-renders once per second for countdowns.
+//! every POLL_SECS seconds and the next few trips every TRIP_POLL_SECS; the UI
+//! re-renders once per second for countdowns.
 //!
 //! Architecture (the important bit):
 //!   fetch task  ── background thread ──► parse JSON ──► Board entity (state)
+//!   trip task   ── background threads ─► stop lists ──► Board.trips
 //!   tick task   ── every 1 s ──────────► cx.notify()   (cheap: just redraw)
 //!   render()    ── reads Board state, never does I/O
 //!

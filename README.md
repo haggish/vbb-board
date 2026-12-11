@@ -8,6 +8,7 @@ A live VBB departure board built with GPUI 0.3. It shows departures counting dow
 rustup update stable          # GPUI 0.3 needs the newest stable Rust (1.97 is too old)
 cargo run --release -- 900100003            # S+U Alexanderplatz (default)
 cargo run --release -- 900054151 302351001  # Albertstr., only the Steglitz-bound side
+cargo test                                   # parsing, platform filter, vehicle progress
 ```
 
 The optional second argument is a platform id. The board then shows only departures from that side of the stop. Platform ids are in the `stop.id` field of the departures response.
@@ -26,16 +27,18 @@ Platform requirements:
 ## How it works
 
 ```
-fetch task (every 15 s) ─► background thread: HTTP + JSON ─► Board.apply() ─► cx.notify()
+fetch task (every 15 s) ─► background thread: departures ─► Board.apply() ──► cx.notify()
+trip task  (every 30 s) ─► background threads: 5 trips  ─► Board.trips ────► cx.notify() per trip
 tick task  (every 1 s)  ─────────────────────────────────────────────────────► cx.notify()
 render()                ─► reads Board state only, never does I/O
 ```
 
-- **Data:** v6.vbb.transport.rest. It needs no key, allows 100 requests a minute, and returns realtime data whenever VBB's own app API has it. This is polling, not a push stream. Polling every 15 s uses 4 requests a minute.
+- **Data:** v6.vbb.transport.rest. It needs no key, allows 100 requests a minute, and returns realtime data whenever VBB's own app API has it. This is polling, not a push stream. Departures every 15 s (4 requests a minute) plus 5 trips every 30 s (10 a minute) make about 14 requests a minute.
 - **Blocking HTTP without tokio:** `ureq` runs on `cx.background_executor().spawn(...)`, so there's no async runtime to bridge.
-- **Vehicle progress:** every 30 s the app fetches `/trips/{id}` for the next 5 departures. Each render compares the clock with the live stop times to show the vehicle's next stop and how many stops it has left before this one, e.g. "next stop: U Boddinstr. · 17 stops to go".
-- **Route view** (the *Route* tab in the header): one bar per tracked vehicle, ending at this stop. The bar is split into segments between the vehicle's stops, and each segment's width is proportional to its travel time on a scale shared by all rows. The segment the vehicle is on is drawn in the line's colour with its name.
-- **One redraw per poll:** state changes are batched, and `cx.notify()` is called once.
+- **List view** (the default): one row per departure with line, direction, platform, delay and countdown.
+- **Vehicle progress:** every 30 s the app fetches `/trips/{id}` for the next 5 departures that aren't cancelled. The requests run in parallel, because the API can take 15-30 s to answer. Each render compares the clock with the live stop times to show the vehicle's next stop and how many stops it has left before this one, e.g. "next stop: U Boddinstr. · 17 stops to go".
+- **Route view** (the *Route* tab in the header): one bar per tracked vehicle, ending at this stop. The bar is split into segments between the vehicle's stops, and each segment's width is proportional to its travel time on a scale shared by all rows. The segment the vehicle is on is drawn in the line's colour with its name. Hovering a segment shows its stops and travel time, e.g. "Herrfurthstr. → U Boddinstr. · 1 min".
+- **One redraw per departures poll:** state changes are batched, and `cx.notify()` is called once. Trip results redraw as each one arrives, so a slow trip doesn't hold up the others.
 
 ## Next steps
 
