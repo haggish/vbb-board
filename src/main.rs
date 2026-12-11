@@ -12,6 +12,7 @@
 //!
 //! Modules:
 //!   api    — HTTP + JSON model, no GPUI
+//!   gtfs_rt — VBB's network-wide GTFS-Realtime feed, reduced to delay per station
 //!   board  — Board state, poll and tick loops
 //!   progress — where a vehicle is between two stops, from stop times
 //!   ui     — `impl Render for Board` and row/chart helpers
@@ -26,6 +27,8 @@
 
 mod api;
 mod board;
+#[allow(dead_code)] // decoder only so far; the network view will use it
+mod gtfs_rt;
 mod progress;
 mod route_view;
 mod theme;

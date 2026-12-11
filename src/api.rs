@@ -73,11 +73,17 @@ pub(crate) struct StopName {
 }
 
 /// One shared HTTP agent (connection pooling + 30 s timeout; the public API can take 15-30 s under load).
-fn agent() -> &'static ureq::Agent {
+/// The GTFS-RT server answers 403 to generic user agents, so we name ourselves.
+pub(crate) fn agent() -> &'static ureq::Agent {
     static AGENT: OnceLock<ureq::Agent> = OnceLock::new();
     AGENT.get_or_init(|| {
         ureq::Agent::config_builder()
             .timeout_global(Some(Duration::from_secs(30)))
+            .user_agent(concat!(
+                "vbb-board/",
+                env!("CARGO_PKG_VERSION"),
+                " (+https://github.com/haggish/vbb-board)"
+            ))
             .build()
             .into()
     })
